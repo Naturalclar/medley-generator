@@ -8368,5 +8368,20 @@
     "workCodeNotFound": false,
     "tags": ["リスナーリクエスト"],
     "memo": ""
+  },
+  {
+    "id": "toumin",
+    "title": "冬眠",
+    "artist": "ヨルシカ",
+    "lyricist": "n-buna",
+    "composer": "n-buna",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": null,
+    "jasracCode": null,
+    "nextoneCode": "N00570003",
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
   }
 ]
