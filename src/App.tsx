@@ -4,6 +4,7 @@ import { utatenLyricsUrl } from "./lib/utaten";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   buildYoutubePlaylistUrl,
+  clampSetlistCount,
   countPlayableOnYoutube,
   formatSetlistText,
   generateSetlist,
@@ -51,6 +52,7 @@ import {
   isYoutubePlaylistEnabled,
   requestAccessToken,
 } from "./lib/youtube";
+import { matchesSongQuery } from "./lib/songSearch";
 import "./App.css";
 
 const MASTERIES: Mastery[] = ["ready", "practicing", "wishlist"];
@@ -334,7 +336,6 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   };
 
   const filteredPool = useMemo(() => {
-    const q = poolSearch.trim().toLowerCase();
     const result = songs.filter((s) => {
       if (!masteryFilter[s.mastery]) return false;
       if (!workCodeFilter[workCodeStatusOf(s)]) return false;
@@ -343,11 +344,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
       if (activeTags.size > 0 && !s.tags.some((t) => activeTags.has(t))) {
         return false;
       }
-      if (q === "") return true;
-      return (
-        s.title.toLowerCase().includes(q) ||
-        (s.artist?.toLowerCase().includes(q) ?? false)
-      );
+      return matchesSongQuery(s, poolSearch);
     });
 
     if (sortKey) {
@@ -411,24 +408,15 @@ function SetlistApp({ songs }: { songs: Song[] }) {
     [songs, includeWishlist, wishlistOnly, practicingOnly],
   );
 
-  const count = useMemo(() => {
-    const n = Math.floor(Number(countInput));
-    if (!Number.isFinite(n)) return 1;
-    // 選べる曲が0のときは上限も0になるが、入力欄に 0 が出ると壊れて見えるので
-    // 下限1は保つ(その状態では生成ボタン自体を無効にしている)。
-    return Math.min(Math.max(n, 1), Math.max(maxSelectable, 1));
-  }, [countInput, maxSelectable]);
+  const count = useMemo(
+    () => clampSetlistCount(countInput, maxSelectable),
+    [countInput, maxSelectable],
+  );
 
   // wishlist トグル等で上限が変わったら、入力欄の表示もクランプ後の値に追従させる。
   // (入力中の値を上書きしないよう、依存は maxSelectable のみ)
   useEffect(() => {
-    setCountInput((prev) => {
-      const n = Math.floor(Number(prev));
-      const clamped = Number.isFinite(n)
-        ? Math.min(Math.max(n, 1), maxSelectable)
-        : 1;
-      return String(clamped);
-    });
+    setCountInput((prev) => String(clampSetlistCount(prev, maxSelectable)));
   }, [maxSelectable]);
 
   const handleGenerate = () => {
