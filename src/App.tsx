@@ -23,6 +23,12 @@ import {
 } from "./lib/generator";
 import type { MusicUseRequestItem } from "./lib/generator";
 import CopyButton from "./components/CopyButton";
+import {
+  MasteryBadge,
+  SocietyBadge,
+  SongLabel,
+  WorkStatusBadge,
+} from "./components/SongBadges";
 import { copyText, useCopyFeedback } from "./hooks/useCopyFeedback";
 import type {
   Mastery,
@@ -220,9 +226,7 @@ function RequestWizard({
               {value}
             </button>
             {name === "code" && (
-              <span className={`society ${item.society.toLowerCase()}`}>
-                {item.society}
-              </span>
+              <SocietyBadge society={item.society} />
             )}
             {copied.has(name) && (
               <span className="copied-mark">コピー済み ✓</span>
@@ -729,16 +733,13 @@ function SetlistApp({ songs }: { songs: Song[] }) {
             {setlist.map((song) => (
               <li key={song.id} className={isChallenge(song) ? "challenge" : ""}>
                 <div className="setlist-song-heading">
-                  <span className="title">{song.title}</span>
-                  {song.artist && <span className="artist">{song.artist}</span>}
+                  <SongLabel song={song} />
                 </div>
                 <div className="setlist-song-meta">
                   {isChallenge(song) && (
                     <span className="challenge-mark">🔰 挑戦枠</span>
                   )}
-                  <span className={`badge ${song.mastery}`}>
-                    {MASTERY_LABEL[song.mastery]}
-                  </span>
+                  <MasteryBadge mastery={song.mastery} />
                   {song.bpm && <span className="bpm">♩={song.bpm}</span>}
                 </div>
               </li>
@@ -787,8 +788,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
               <ul className="unplayable-list">
                 {unplayable.map((song) => (
                   <li key={song.id}>
-                    <span className="title">{song.title}</span>
-                    {song.artist && <span className="artist">{song.artist}</span>}
+                    <SongLabel song={song} />
                   </li>
                 ))}
               </ul>
@@ -899,9 +899,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
                       value={code}
                       className="code"
                     />
-                    <span className={`society ${society.toLowerCase()}`}>
-                      {society}
-                    </span>
+                    <SocietyBadge society={society} />
                     {requestCopyFields(song).map((field) => (
                       <CopyButton
                         key={field.name}
@@ -924,11 +922,8 @@ function SetlistApp({ songs }: { songs: Song[] }) {
               <ul className="unrequestable-list">
                 {unrequestable.map(({ song, status }) => (
                   <li key={song.id}>
-                    <span className="title">{song.title}</span>
-                    {song.artist && <span className="artist">{song.artist}</span>}
-                    <span className={`work-status ${status}`}>
-                      {WORK_CODE_STATUS_LABEL[status]}
-                    </span>
+                    <SongLabel song={song} />
+                    <WorkStatusBadge status={status} />
                     <span className="reason">{UNREQUESTABLE_REASON[status]}</span>
                   </li>
                 ))}
@@ -1104,20 +1099,14 @@ function SetlistApp({ songs }: { songs: Song[] }) {
                           value={code}
                           className="code"
                         />
-                        <span className={`society ${society.toLowerCase()}`}>
-                          {society}
-                        </span>
+                        <SocietyBadge society={society} />
                       </>
                     ) : (
-                      <span className={`work-status ${status}`}>
-                        {WORK_CODE_STATUS_LABEL[status]}
-                      </span>
+                      <WorkStatusBadge status={status} />
                     )}
                   </td>
                   <td className="col-mastery">
-                    <span className={`badge ${song.mastery}`}>
-                      {MASTERY_LABEL[song.mastery]}
-                    </span>
+                    <MasteryBadge mastery={song.mastery} />
                   </td>
                   <td className="col-tags">{song.tags.join(", ")}</td>
                   <td className="col-request">
