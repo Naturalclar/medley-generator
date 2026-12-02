@@ -73,7 +73,7 @@ URL は `songs.json` に直接追記する。既存の曲編集ヘルパーは�
 
 ## デプロイ
 
-`main` へのpushで GitHub Actions が GitHub Pages へ自動デプロイする。
+`main` へのpushで GitHub Actions が GitHub Pages へ自動デプロイする。公開の前に CI の `check` ジョブ(lint / vitest / サーバーのテスト / build)を走らせ、落ちたら公開しない。
 
 公開URLは smashcat.dev 側:
 

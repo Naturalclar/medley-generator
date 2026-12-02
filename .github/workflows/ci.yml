@@ -4,6 +4,14 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # deploy.yml から呼ぶ。main への push は PR を経ない場合があり、squash マージ後の
+  # 内容そのものも PR では走っていないので、公開の前にここで確かめる(#385)。
+  workflow_call:
+    inputs:
+      skip_e2e:
+        description: e2e ジョブを省く(デプロイ前の確認では数分待たせないため)
+        type: boolean
+        default: false
 
 # 同一ブランチで新しい push があれば進行中の run をキャンセル
 concurrency:
@@ -27,6 +35,9 @@ jobs:
       - run: pnpm run build
 
   e2e:
+    # deploy.yml からの呼び出しでは省く。PR と手動実行では inputs が空(null)なので
+    # 従来どおり走る。
+    if: ${{ inputs.skip_e2e != true }}
     # ubuntu-latest が 26.04 になり、playwright install --with-deps が
     # "Playwright does not support chromium on ubuntu26.04-x64" で落ちるため固定する。
     # Playwright が 26.04 に対応したら ubuntu-latest に戻す。

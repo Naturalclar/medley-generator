@@ -15,7 +15,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # lint / vitest / サーバーのテスト / build。落ちたら公開しない(#385)。
+  check:
+    # 呼び出し先のジョブは、ここで絞らないとこのワークフローの権限(pages: write /
+    # id-token: write)をそのまま引き継ぐ。依存パッケージのコードが走るジョブなので
+    # 読み取りだけにする。
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      skip_e2e: true
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
