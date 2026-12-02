@@ -38,10 +38,18 @@ jobs:
     # deploy.yml からの呼び出しでは省く。PR と手動実行では inputs が空(null)なので
     # 従来どおり走る。
     if: ${{ inputs.skip_e2e != true }}
-    # ubuntu-latest が 26.04 になり、playwright install --with-deps が
-    # "Playwright does not support chromium on ubuntu26.04-x64" で落ちるため固定する。
-    # Playwright が 26.04 に対応したら ubuntu-latest に戻す。
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    # 通常は2〜3分。止まったまま既定の6時間待ち続けないよう上限を付ける(#409)。
+    timeout-minutes: 15
+    # Playwright 公式イメージ(ブラウザと依存パッケージ入り)の中で走らせる。
+    # 以前は `playwright install --with-deps` で毎回 apt を引いていたが、遅い apt ミラーを
+    # 引いたランナーで10分以上止まることがあった(#409)。イメージなら apt もブラウザの
+    # ダウンロードも要らない。
+    # イメージの版は @playwright/test と揃えること。上げるときは下の確認ステップの版も直す。
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      # root のままだとブラウザのサンドボックスが使えないため、イメージに用意された一般ユーザーで走らせる
+      options: --user 1001
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -50,8 +58,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # CI ではブラウザを都度取得(ローカルの /opt/pw-browsers には依存しない)
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Playwright の版がイメージと揃っているか確認
+        run: test "$(pnpm exec playwright --version)" = "Version 1.56.1"
       - run: pnpm run test:e2e
       - run: pnpm run test:ipad
       - uses: actions/upload-artifact@v4
