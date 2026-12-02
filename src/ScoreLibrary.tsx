@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import type {Song} from './lib/types';
-import {loadScores, MAX_SCORE_LENGTH, parseChordPro, readScoreBackup, safeSourceUrl, saveScores, transposeChord, type Score, type ScoreBackup} from './lib/scores';
+import {loadScores, MAX_SCORE_LENGTH, SCORE_KEYS, parseChordPro, readScoreBackup, safeSourceUrl, saveScores, transposeChord, type Score, type ScoreBackup} from './lib/scores';
 import ExternalLink from './components/ExternalLink';
 import {importScore} from './lib/scoreImport';
 import {matchesSongQuery} from './lib/songSearch';
@@ -88,10 +88,14 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
     }
   }
   function leaveDraft() {return !dirty || window.confirm('未保存の変更を破棄しますか？');}
+  // 譜面を編集欄に開く。進行中の取得は止め、前の譜面に対するエラー・案内は消す。
+  function openDraft(score:Score) {
+    controller.current?.abort();setBusy(false);
+    setDraft(score);setDirty(false);setError('');setNotice('');
+  }
   function select(song:Song) {
     if(!leaveDraft()) return;
-    controller.current?.abort();setBusy(false);
-    setDraft(scores.find(s=>s.songId===song.id) ?? emptyScore(song));setDirty(false);setError('');setNotice('');
+    openDraft(scores.find(s=>s.songId===song.id) ?? emptyScore(song));
   }
   function edit(patch:Partial<Score>) {setDraft(d=>d?{...d,...patch}:d);setDirty(true);setNotice('');}
   async function retrieve() {
@@ -129,11 +133,14 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
     const previous={scores,setlist:pending.setlistIds?{ids:setlist.map(s=>s.id),date:setlistDate?.toISOString(),applied:pending.setlistIds.filter(id=>songs.some(s=>s.id===id))}:undefined};
     if(persist(next)){setUndo(previous);if(pending.setlistIds)onRestoreSetlist(pending.setlistIds,pending.setlistDate);setPending(null);setDraft(null);setDirty(false);setNotice('取り込みました。取り込み前に戻すこともできます。');}
   }
+  function closePerformance() {setPerforming(false);setScrolling(false);}
+  // 画面の8割ぶん送る(戻す)。手で送ったら自動スクロールは止める。
+  function scrollPage(direction:1|-1) {setScrolling(false);viewer.current?.scrollBy({top:direction*viewer.current.clientHeight*0.8,behavior:'smooth'});}
   function move(delta:number) {setIndex(i=>Math.max(0,Math.min(queue.length-1,i+delta)));setScrolling(false);setTranspose(0);viewer.current?.scrollTo(0,0);}
   useEffect(()=> {
     if(!performing)return;
     const handler=(event:KeyboardEvent)=>{
-      if(event.key==='Escape'){setPerforming(false);setScrolling(false);return;}
+      if(event.key==='Escape'){closePerformance();return;}
       if(event.key==='Tab'){
         const nodes=dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,a[href],select,textarea');
         if(nodes?.length){const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
@@ -144,8 +151,7 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
       if(event.code==='Space'){event.preventDefault();setScrolling(s=>!s);}
       if(event.key==='ArrowRight'){event.preventDefault();move(1);}
       if(event.key==='ArrowLeft'){event.preventDefault();move(-1);}
-      if(event.key==='PageDown'||event.key==='PageUp'){event.preventDefault();setScrolling(false);viewer.current?.scrollBy({top:(event.key==='PageDown'?1:-1)*(viewer.current.clientHeight*0.8),behavior:'smooth'});}
-      if(event.key==='Escape'){setPerforming(false);setScrolling(false);}
+      if(event.key==='PageDown'||event.key==='PageUp'){event.preventDefault();scrollPage(event.key==='PageDown'?1:-1);}
     };
     // Space はボタンの上だと keyup で「押した」扱いになる。演奏ビューでは自動スクロールの切り替えに使うので止める。
     const keyup=(event:KeyboardEvent)=>{if(event.code==='Space'&&(event.target as HTMLElement).closest('button'))event.preventDefault();};
@@ -171,7 +177,7 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
       <button type="button" onClick={applyImport}>確認して取り込む</button><button type="button" onClick={()=>setPending(null)}>キャンセル</button></div>}
     <label>譜面を編集する曲を検索<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="曲名・アーティスト"/></label>
     <div className="score-song-list">{songs.filter(s=>matchesSongQuery(s,query)).map(song=><button type="button" key={song.id} aria-pressed={draft?.songId===song.id} onClick={()=>select(song)}>{song.title} <small>{scores.some(s=>s.songId===song.id)?'登録済み':'未登録'}</small></button>)}</div>
-    {scores.filter(score=>!songs.some(song=>song.id===score.songId)).map(score=><button type="button" key={score.songId} onClick={()=>{if(leaveDraft()){controller.current?.abort();setBusy(false);setDraft(score);setDirty(false);}}}>{score.title}（曲プール外の譜面）</button>)}
+    {scores.filter(score=>!songs.some(song=>song.id===score.songId)).map(score=><button type="button" key={score.songId} onClick={()=>{if(leaveDraft())openDraft(score);}}>{score.title}（曲プール外の譜面）</button>)}
     {draft && <div className="score-editor">
       <h3>{draft.title} — 譜面編集{dirty?'（未保存）':''}</h3>
       <label>取り込み元URL<input type="url" value={draft.sourceUrl} disabled={busy} onChange={e=>edit({sourceUrl:e.target.value})} placeholder="UtaTen・ChordWikiの楽曲ページURL"/></label>
@@ -180,7 +186,7 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
       <p className="hint">取り込み元の取得・保存に対応した環境で利用できます。自分で入力する場合も、利用できる歌詞・譜面を登録してください。</p>
       <label>譜面タイトル<input value={draft.title} onChange={e=>edit({title:e.target.value})}/></label>
       <label>譜面アーティスト<input value={draft.artist} onChange={e=>edit({artist:e.target.value})}/></label>
-      <div className="score-toolbar"><label>譜面記載キー<select value={draft.key??''} onChange={e=>edit({key:e.target.value})}><option value="">未指定</option>{['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'].flatMap(key=>[key,key+'m']).map(key=><option key={key}>{key}</option>)}</select></label><label>譜面記載カポ<input type="number" min="0" max="12" value={draft.capo??0} onChange={e=>edit({capo:Number(e.target.value)})}/></label></div>
+      <div className="score-toolbar"><label>譜面記載キー<select value={draft.key??''} onChange={e=>edit({key:e.target.value})}><option value="">未指定</option>{SCORE_KEYS.map(key=><option key={key}>{key}</option>)}</select></label><label>譜面記載カポ<input type="number" min="0" max="12" value={draft.capo??0} onChange={e=>edit({capo:Number(e.target.value)})}/></label></div>
       <label>出典・利用条件<input value={draft.usage} onChange={e=>edit({usage:e.target.value})}/></label>
       <div className="score-editor-columns"><label>歌詞・コード（ChordPro）<textarea rows={16} maxLength={MAX_SCORE_LENGTH} value={draft.body} onChange={e=>edit({body:e.target.value})} placeholder={'{c: サビ}\n[C]自作の歌詞[G]を入力'}/></label><div><h4>プレビュー</h4><ScoreBody body={draft.body}/></div></div>
       <div className="score-toolbar"><button type="button" onClick={save} disabled={!loaded||busy}>譜面を保存</button><button type="button" disabled={!scores.some(s=>s.songId===draft.songId)} onClick={()=>{if(window.confirm('この端末の譜面を削除しますか？曲データは残ります。') && persist(scores.filter(s=>s.songId!==draft.songId))){setDraft(null);setDirty(false);}}}>譜面を削除</button>
@@ -188,11 +194,11 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
     </div>}
     {performing && <div className="score-performance" ref={dialog} role="dialog" aria-modal="true" aria-label="演奏ビュー">
       <header><h2>{current?.title ?? '曲がありません'}</h2><p>{index+1} / {queue.length}曲　次：{queue[index+1]?.title??'最後の曲'}　キー {currentScore?.key ? transposeChord(currentScore.key,transpose,flats) : '未指定'}　カポ {currentScore?.capo ?? 0}　移調 {transpose>0?'+':''}{transpose}</p>
-      <div className="score-toolbar"><button type="button" onClick={()=>{setPerforming(false);setScrolling(false);}}>演奏ビューを閉じる</button><button type="button" onClick={()=>move(-1)} disabled={index===0}>前の曲</button><button type="button" onClick={()=>move(1)} disabled={index>=queue.length-1}>次の曲</button>
+      <div className="score-toolbar"><button type="button" onClick={closePerformance}>演奏ビューを閉じる</button><button type="button" onClick={()=>move(-1)} disabled={index===0}>前の曲</button><button type="button" onClick={()=>move(1)} disabled={index>=queue.length-1}>次の曲</button>
       <button type="button" onClick={()=>setTranspose(t=>t-1)}>半音下げる</button><button type="button" onClick={()=>setTranspose(t=>t+1)}>半音上げる</button><label><input type="checkbox" checked={flats} onChange={e=>setFlats(e.target.checked)}/>♭表記</label>
       <button type="button" onClick={()=>setFontSize(s=>Math.max(16,s-2))}>文字を小さく</button><button type="button" onClick={()=>setFontSize(s=>Math.min(64,s+2))}>文字を大きく</button>
       <button type="button" onClick={()=>setScrolling(s=>!s)}>{scrolling?'スクロール停止':'自動スクロール'}</button><label>速度<input type="range" min="5" max="100" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label>
-      <button type="button" onClick={()=>{setScrolling(false);viewer.current?.scrollBy({top:(viewer.current.clientHeight*0.8),behavior:'smooth'});}}>ページを送る</button></div></header>
+      <button type="button" onClick={()=>scrollPage(1)}>ページを送る</button></div></header>
       <div ref={viewer} className="score-scroll" tabIndex={-1} autoFocus style={{fontSize}} onWheel={()=>setScrolling(false)} onTouchStart={()=>setScrolling(false)}>{currentScore?<ScoreBody body={currentScore.body} transpose={transpose} flats={flats}/>:<p>この曲の譜面は未登録です。演奏ビューを閉じて登録してください。</p>}</div>
     </div>}
   </section>;
