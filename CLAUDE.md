@@ -19,7 +19,7 @@ pnpm run lint      # oxlint (ESLintではない — 設定は .oxlintrc.json)
 pnpm run preview   # ビルド結果のローカル確認
 pnpm test          # vitest (src/**/*.test.ts) — 生成ロジックと songs.json のスキーマを検証
 pnpm run test:e2e  # Playwright (e2e/) — 本番ビルドに対してUIを操作して確認
-pnpm run test:ipad # Playwright の WebKit / iPad エミュレーションで譜面ビューを確認
+pnpm run test:ipad # Playwright の WebKit / iPad エミュレーションで譜面ビュー・絞り込み・歌詞リンクを確認
 pnpm run test:server # node --test (server/*.test.mjs) — URL取り込みサーバー
 pnpm start         # ビルド結果と取り込みAPIを Node で配信(server/start.mjs)
 ```
