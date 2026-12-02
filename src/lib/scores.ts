@@ -20,6 +20,8 @@ export interface ScoreBackup {
 }
 export const SCORE_STORAGE_KEY = 'medley-generator:scores:v1';
 export const MAX_SCORE_LENGTH = 500_000;
+/** 譜面記載キーの選択肢。長調・短調を主音ごとに並べる(C, Cm, C#, C#m, …)。 */
+export const SCORE_KEYS: readonly string[] = ['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'].flatMap(key => [key, key + 'm']);
 export function validateScore(value: unknown): Score {
   if (!value || typeof value !== 'object') throw new Error('譜面データの形式が正しくありません。');
   const s = value as Record<string, unknown>;
