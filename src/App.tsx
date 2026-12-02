@@ -626,7 +626,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
               <path d="M7.5 1v22M14 1v22M20.5 1v22" stroke="currentColor" />
               <path d="M5.5 1h4v12h-4zM12 1h4v12h-4zM18.5 1h4v12h-4z" fill="currentColor" />
             </svg>
-            メドレーセトリ生成
+            まきゃりく
           </h1>
         <p className="subtitle">配信で演奏するメドレーの曲目を自動で組む</p>
       </header>
@@ -1333,7 +1333,7 @@ function App() {
               <path d="M7.5 1v22M14 1v22M20.5 1v22" stroke="currentColor" />
               <path d="M5.5 1h4v12h-4zM12 1h4v12h-4zM18.5 1h4v12h-4z" fill="currentColor" />
             </svg>
-            メドレーセトリ生成
+            まきゃりく
           </h1>
         </header>
         <p className="load-error">
@@ -1353,7 +1353,7 @@ function App() {
               <path d="M7.5 1v22M14 1v22M20.5 1v22" stroke="currentColor" />
               <path d="M5.5 1h4v12h-4zM12 1h4v12h-4zM18.5 1h4v12h-4z" fill="currentColor" />
             </svg>
-            メドレーセトリ生成
+            まきゃりく
           </h1>
         </header>
         <p className="loading">曲データを読み込み中…</p>

@@ -2,10 +2,18 @@
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      文字は Zen Maru Gothic を同梱して描く(devDependencies の @fontsource)。
+      書き出す環境のフォントに左右されないようにするため。
+    -->
+    <link rel="stylesheet" href="../../node_modules/@fontsource/zen-maru-gothic/japanese-700.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/zen-maru-gothic/japanese-900.css" />
+    <link rel="stylesheet" href="../../node_modules/@fontsource/zen-maru-gothic/latin-700.css" />
     <style>
       /*
         OGP画像の版下。1200x630 は og:image の推奨比 (1.91:1)。
-        配色はアプリのダークテーマ(src/index.css)に合わせる。
+        左に名前・タグライン・カテゴリ、右にすまきゃの立ち絵(art.png)。
+        実在の曲名は載せず、カテゴリ名だけを出す(#371)。
       */
       * { box-sizing: border-box; margin: 0; }
       body {
@@ -13,76 +21,78 @@
         height: 630px;
         display: flex;
         align-items: center;
-        gap: 3.5rem;
-        padding: 4.5rem 5rem;
+        gap: 60px;
+        padding: 0 72px;
         background:
-          radial-gradient(120% 90% at 100% 0%, #2e2440 0%, transparent 60%),
-          radial-gradient(90% 80% at 0% 100%, #241c33 0%, transparent 55%),
-          #17151b;
-        color: #e8e6ec;
-        font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+          radial-gradient(90% 90% at 100% 0%, #ffd9fb 0%, transparent 60%),
+          radial-gradient(90% 80% at 0% 100%, #d9c8ff 0%, transparent 60%),
+          #efe7ff;
+        color: #2a2140;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
         overflow: hidden;
       }
 
       .copy { flex: 1 1 auto; min-width: 0; }
 
-      .mark {
-        width: 84px;
-        height: 84px;
-        margin-bottom: 2rem;
-      }
-
       h1 {
-        font-size: 76px;
-        line-height: 1.15;
-        letter-spacing: 0.01em;
-        font-weight: 800;
+        font-size: 112px;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        font-weight: 900;
+        white-space: nowrap;
       }
+      h1 b { color: #7c3aed; font-weight: 900; }
 
       p {
-        margin-top: 1.5rem;
-        font-size: 30px;
-        line-height: 1.6;
-        color: #a8a2b3;
+        margin-top: 28px;
+        font-size: 36px;
+        color: #5b4d7a;
+        white-space: nowrap;
       }
 
-      .url {
-        margin-top: 2.5rem;
-        display: inline-block;
-        padding: 0.5rem 1.25rem;
-        border: 1px solid #4b4358;
+      ul {
+        margin-top: 34px;
+        padding: 0;
+        display: flex;
+        gap: 12px;
+        list-style: none;
+      }
+      li {
+        padding: 10px 22px;
+        border: 1px solid #dccff7;
         border-radius: 999px;
-        font-size: 24px;
-        color: #c9c3d4;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(124, 58, 237, 0.08);
+        font-size: 26px;
+        color: #4a3d66;
+        white-space: nowrap;
       }
+      li.on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
 
-      /*
-        右側はキャラクター画像の枠。art.png を置くと出る。
-        無い場合(onerror で hidden)はコピーだけの版になる。
-      */
       .art {
-        flex: 0 0 380px;
-        height: 100%;
-        border-radius: 24px;
+        flex: 0 0 430px;
+        width: 430px;
+        height: 430px;
+        border-radius: 48px;
+        border: 6px solid #fff;
         object-fit: cover;
-        object-position: top center;
-        border: 1px solid #38343f;
+        transform: rotate(3deg);
+        box-shadow: 0 24px 50px rgba(92, 45, 180, 0.28);
       }
-      .art.hidden { display: none; }
     </style>
   </head>
   <body>
     <div class="copy">
-      <img class="mark" src="../../public/favicon.svg" alt="" />
-      <h1>メドレーセトリ生成</h1>
-      <p>配信で演奏するメドレーの曲目を自動で組む</p>
-      <span class="url">smashcat.dev/medley-generator</span>
+      <h1>まきゃ<b>りく</b></h1>
+      <p>なに弾いてほしい?</p>
+      <ul>
+        <li>ボカロ</li>
+        <li class="on">アニソン</li>
+        <li>J-POP</li>
+        <li>ゲーム</li>
+      </ul>
     </div>
-    <img
-      class="art"
-      src="./art.png"
-      alt=""
-      onerror="this.classList.add('hidden')"
-    />
+    <img class="art" src="./art.png" alt="" />
   </body>
 </html>

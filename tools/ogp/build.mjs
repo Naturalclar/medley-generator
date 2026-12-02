@@ -1,7 +1,7 @@
 // OGP画像 (public/ogp.png) を template.html から書き出す。
 //
-// 画像を差し替えたいときは tools/ogp/art.png を置き換えて再実行する。
-// art.png が無ければキャラクター枠は消えて、文字だけの版になる。
+// 立ち絵を差し替えたいときは tools/ogp/art.png を置き換えて再実行する。
+// 文字は devDependencies の @fontsource/zen-maru-gothic で描くので、先に pnpm install しておく。
 //
 //   node tools/ogp/build.mjs
 import { chromium } from "@playwright/test";
@@ -20,6 +20,8 @@ const page = await browser.newPage({
 await page.goto(pathToFileURL(resolve(here, "template.html")).href, {
   waitUntil: "networkidle",
 });
+// 同梱フォントの読み込みを待ってから撮る(待たないと代替フォントで写ることがある)
+await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: out });
 await browser.close();
 console.log(`書き出した: ${out}`);
