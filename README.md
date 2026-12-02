@@ -1,4 +1,4 @@
-# メドレーセトリ生成 (medley-generator)
+# まきゃりく (medley-generator)
 
 配信で演奏するメドレーの曲目を自動で組んでくれる小さなWebサービス。
 
