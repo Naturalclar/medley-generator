@@ -1,12 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { workCodeStatusOf, youtubeStatusOf } from "../src/lib/generator";
 import type { Song } from "../src/lib/types";
-
-const songs: Song[] = JSON.parse(readFileSync(new URL("../src/data/songs.json", import.meta.url), "utf8"));
+import { openApp, songs } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/medley-generator/");
+  await openApp(page);
   await expect(page.locator(".pool-count")).toContainText(`${songs.length}曲`);
 });
 
