@@ -2,12 +2,11 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {expect,test} from '@playwright/test';
-import songs from '../src/data/songs.json' with {type:'json'};
+import {APP_PATH,openApp,songs} from './helpers';
 const url='https://utaten.com/lyric/original/';
 const original = '<h2 class="newLyricTitle__main">テスト曲<span class="newLyricTitle_afterTxt">歌詞</span></h2><dt class="newLyricWork__name"><a>作者</a></dt><div class="lyricBody"><div class="medium"><ruby>星<rt>ほし</rt></ruby>のうた<br>[C]自作の歌[G]だよ<script>window.importExecuted=true</script></div></div>';
 async function openEditor(page:import('@playwright/test').Page) {
-  await page.route('**/songs.json',route=>route.fulfill({json:[songs[0],songs[1]]}));
-  await page.goto('/medley-generator/');
+  await openApp(page,{songs:[songs[0],songs[1]]});
   await page.locator('.score-song-list button').first().click();
 }
 test.describe('取り込みと編集',()=>{
@@ -143,7 +142,7 @@ test.describe('オフライン',()=>{
   // 既定では Service Worker を止めている(playwright.config.ts)。このテストは Worker そのものを確かめる。
   test.use({serviceWorkers:'allow'});
 test('app shell and saved score reopen offline',async({page,context,browserName})=>{
-  let target='/medley-generator/';
+  let target=APP_PATH;
   let stop: (()=>Promise<void>)|undefined;
   if(browserName==='webkit') {
     // Playwright's WebKit offline emulation can reject even literal SW responses
@@ -160,7 +159,7 @@ test('app shell and saved score reopen offline',async({page,context,browserName}
     });
     await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
     const address=server.address();if(!address||typeof address==='string')throw Error('no address');
-    target=`http://127.0.0.1:${address.port}/medley-generator/`;
+    target=`http://127.0.0.1:${address.port}${APP_PATH}`;
     stop=()=>new Promise<void>((resolve,reject)=>{if(!server.listening)return resolve();server.close(e=>e?reject(e):resolve());server.closeAllConnections();});
   }
   try {

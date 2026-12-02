@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-
-const APP_PATH = "/medley-generator/";
+import { openApp } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(APP_PATH);
+  await openApp(page);
   // songs.json は非同期取得。count() は自動待機しないため、初期件数の取得前に描画を待つ。
   await expect(page.locator(".pool tbody tr").first()).toBeVisible();
 });

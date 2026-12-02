@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import songs from "../src/data/songs.json" with { type: "json" };
+import { openApp, songs } from "./helpers";
 
 const lyricsUrl = "https://utaten.com/lyric/ab123456/";
 // 「歌詞省略」(utatenUrl キーが無い曲)の fixture。実データの songs[1] に URL が
@@ -14,10 +14,9 @@ test("登録済みの安全な歌詞リンクだけを表示し、一覧操作�
     { ...songs[3], title: "歌詞不正", utatenUrl: "javascript:alert(1)" },
     { ...songs[4], title: "外部サイト", utatenUrl: "https://evil.example/lyric/ab123456/" },
   ];
-  await page.route("**/songs.json", route => route.fulfill({ json: fixtures }));
   // 歌詞本文や外部サイトを取得せず、実際の別タブ遷移を確認する。
   await context.route("https://utaten.com/**", route => route.fulfill({ body: "test" }));
-  await page.goto("/medley-generator/");
+  await openApp(page, { songs: fixtures });
   const link = page.getByRole("link", { name: "歌詞あり の歌詞を UtaTen で開く（別タブ）" });
   await expect(page.locator(".pool .utaten-link")).toHaveCount(1);
   await expect(link).toHaveAttribute("href", lyricsUrl);
@@ -55,13 +54,13 @@ test("登録済みの安全な歌詞リンクだけを表示し、一覧操作�
 test("YouTube 列は有効な動画だけ別タブで開き、未登録・不正IDはリンクにしない", async ({ page, context }) => {
   const videoId = "AL6hWKN0WQo";
   const url = `https://www.youtube.com/watch?v=${videoId}`;
-  await page.route("**/songs.json", route => route.fulfill({ json: [
+  const fixtures = [
     { ...songs[0], title: "動画あり", youtubeId: videoId },
     { ...songs[1], title: "動画なし", youtubeId: null },
     { ...songs[2], title: "動画不正", youtubeId: "bad&list=injected" },
-  ] }));
+  ];
   await context.route("https://www.youtube.com/**", route => route.fulfill({ body: "test" }));
-  await page.goto("/medley-generator/");
+  await openApp(page, { songs: fixtures });
   await expect(page.getByRole("columnheader", { name: "YouTube", exact: true })).toBeVisible();
   const link = page.getByRole("link", { name: "動画あり を YouTube で開く（別タブ）" });
   await expect(page.locator(".pool .youtube-link")).toHaveCount(1);
