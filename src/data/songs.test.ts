@@ -5,6 +5,7 @@ import {
   JASRAC_CODE_PATTERN,
   MASTERY_LABEL,
   NEXTONE_CODE_PATTERN,
+  YOUTUBE_ID_PATTERN,
 } from "../lib/types";
 
 // songs.json は `as Song[]` で型アサーションされて使われるため、TypeScript では
@@ -16,7 +17,6 @@ import {
 const songs = songsData as unknown[];
 const MASTERIES = Object.keys(MASTERY_LABEL);
 const ID_RE = /^[a-z0-9-]+$/;
-const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 /** 全曲を検査し、条件を満たさない曲を "id: 実際の値" の形で返す。 */
 function findViolations(
@@ -141,7 +141,7 @@ describe("songs.json のスキーマ", () => {
     const bad = findViolations(
       (s) =>
         s.youtubeId === null ||
-        (typeof s.youtubeId === "string" && YOUTUBE_ID_RE.test(s.youtubeId)),
+        (typeof s.youtubeId === "string" && YOUTUBE_ID_PATTERN.test(s.youtubeId)),
       "youtubeId",
     );
     expect(bad).toEqual([]);

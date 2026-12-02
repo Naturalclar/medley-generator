@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import type {Song} from './lib/types';
 import {loadScores, MAX_SCORE_LENGTH, parseChordPro, readScoreBackup, safeSourceUrl, saveScores, transposeChord, type Score, type ScoreBackup} from './lib/scores';
+import ExternalLink from './components/ExternalLink';
 import {importScore} from './lib/scoreImport';
 import {matchesSongQuery} from './lib/songSearch';
 import './scores.css';
@@ -175,7 +176,7 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
       <h3>{draft.title} — 譜面編集{dirty?'（未保存）':''}</h3>
       <label>取り込み元URL<input type="url" value={draft.sourceUrl} disabled={busy} onChange={e=>edit({sourceUrl:e.target.value})} placeholder="UtaTen・ChordWikiの楽曲ページURL"/></label>
       {draft.importedAt && <p>取得日時：{new Date(draft.importedAt).toLocaleString('ja-JP')}</p>}
-      <div className="score-toolbar"><button type="button" onClick={()=>void retrieve()} disabled={busy}>{busy?'取得中…':'URLから取り込む'}</button>{busy&&<button type="button" onClick={()=>{controller.current?.abort();setBusy(false);}}>取得を中止</button>}{sourceHref&&<a href={sourceHref} target="_blank" rel="noopener noreferrer">元ページを開く</a>}</div>
+      <div className="score-toolbar"><button type="button" onClick={()=>void retrieve()} disabled={busy}>{busy?'取得中…':'URLから取り込む'}</button>{busy&&<button type="button" onClick={()=>{controller.current?.abort();setBusy(false);}}>取得を中止</button>}{sourceHref&&<ExternalLink href={sourceHref}>元ページを開く</ExternalLink>}</div>
       <p className="hint">取り込み元の取得・保存に対応した環境で利用できます。自分で入力する場合も、利用できる歌詞・譜面を登録してください。</p>
       <label>譜面タイトル<input value={draft.title} onChange={e=>edit({title:e.target.value})}/></label>
       <label>譜面アーティスト<input value={draft.artist} onChange={e=>edit({artist:e.target.value})}/></label>

@@ -42,6 +42,8 @@ export interface Song {
 export const JASRAC_CODE_PATTERN = /^\d[0-9A-Z]\d-\d{4}-\d$/;
 /** NexTone 作品コード(`N` + 数字8桁)。 */
 export const NEXTONE_CODE_PATTERN = /^N\d{8}$/;
+/** YouTube の動画ID(英数字・`_`・`-` の11文字)。 */
+export const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
 export const MASTERY_LABEL: Record<Mastery, string> = {
   ready: "弾ける",

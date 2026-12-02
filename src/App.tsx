@@ -2,6 +2,8 @@ import AppHeader from "./components/AppHeader";
 import ScoreLibrary from "./ScoreLibrary";
 import { utatenLyricsUrl } from "./lib/utaten";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import ExternalLink from "./components/ExternalLink";
+import { youtubeWatchUrl } from "./lib/youtubeLink";
 import {
   buildYoutubePlaylistUrl,
   clampSetlistCount,
@@ -205,14 +207,12 @@ function RequestWizard({
       </p>
       <div className="wizard-actions">
         {variant === "pool" ? (
-          <a
+          <ExternalLink
             className="button"
             href={MUSIC_USE_REQUEST_URL}
-            target="_blank"
-            rel="noreferrer"
           >
             申請ページを開く
-          </a>
+          </ExternalLink>
         ) : (
           <>
             {total > 1 && (
@@ -729,16 +729,14 @@ function SetlistApp({ songs }: { songs: Song[] }) {
               再生成
             </button>
             {youtubeUrl && (
-              <a
+              <ExternalLink
                 className="button youtube"
                 href={youtubeUrl}
-                target="_blank"
-                rel="noreferrer"
                 title="YouTubeで連続再生(その場限りのプレイリスト)"
               >
                 ▶ YouTubeで再生
                 {youtubeCount < setlist.length && ` (${youtubeCount}曲)`}
-              </a>
+              </ExternalLink>
             )}
             {youtubeUrl && isYoutubePlaylistEnabled() && (
               <button
@@ -781,9 +779,9 @@ function SetlistApp({ songs }: { songs: Song[] }) {
               プレイリストを作成しました({playlistState.added}曲
               {playlistState.failed > 0 && ` / ${playlistState.failed}曲は失敗`}
               )。{" "}
-              <a href={playlistState.url} target="_blank" rel="noreferrer">
+              <ExternalLink href={playlistState.url}>
                 YouTubeで開く
-              </a>
+              </ExternalLink>
             </p>
           )}
           {playlistState.status === "error" && (
@@ -810,14 +808,12 @@ function SetlistApp({ songs }: { songs: Song[] }) {
             貼り付ける。値をクリックするとコピーされる。
           </p>
           <div className="actions">
-            <a
+            <ExternalLink
               className="button"
               href={MUSIC_USE_REQUEST_URL}
-              target="_blank"
-              rel="noreferrer"
             >
               申請フォームを開く
-            </a>
+            </ExternalLink>
             {requestable.length > 0 && queue?.source !== "setlist" && (
               <button
                 onClick={() =>
@@ -1091,9 +1087,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
           <tbody>
             {filteredPool.map((song) => {
               const lyricsUrl = utatenLyricsUrl(song.utatenUrl);
-              const videoUrl = song.youtubeId && /^[A-Za-z0-9_-]{11}$/.test(song.youtubeId)
-                ? `https://www.youtube.com/watch?v=${song.youtubeId}`
-                : null;
+              const videoUrl = youtubeWatchUrl(song.youtubeId);
               const code = workCodeOf(song);
               const society = workSocietyOf(song);
               const status = workCodeStatusOf(song);
@@ -1111,28 +1105,24 @@ function SetlistApp({ songs }: { songs: Song[] }) {
                   <td>{song.artist ?? "-"}</td>
                   <td className="col-resource">
                     {lyricsUrl ? (
-                      <a
+                      <ExternalLink
                         className="resource-link utaten-link"
                         href={lyricsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         aria-label={`${song.title} の歌詞を UtaTen で開く（別タブ）`}
                       >
                         UtaTen ↗
-                      </a>
+                      </ExternalLink>
                     ) : "—"}
                   </td>
                   <td className="col-resource">
                     {videoUrl ? (
-                      <a
+                      <ExternalLink
                         className="resource-link youtube-link"
                         href={videoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         aria-label={`${song.title} を YouTube で開く（別タブ）`}
                       >
                         YouTube ↗
-                      </a>
+                      </ExternalLink>
                     ) : "—"}
                   </td>
                   <td>
@@ -1213,9 +1203,9 @@ function SetlistApp({ songs }: { songs: Song[] }) {
         </div>
         <p className="hint">
           「申請」を押すとその行が開いて申請情報が出る。セトリを組まなくても、ここから
-          <a href={MUSIC_USE_REQUEST_URL} target="_blank" rel="noreferrer">
+          <ExternalLink href={MUSIC_USE_REQUEST_URL}>
             楽曲申請 (avvy)
-          </a>
+          </ExternalLink>
           に貼って申請できる。作品コードだけならクリックでコピーできる。
         </p>
         <p className="hint">
@@ -1257,13 +1247,11 @@ function SetlistApp({ songs }: { songs: Song[] }) {
       </section>
 
       <footer className="site-footer">
-        <a
-          href="https://app.avvy.live/music-use-request"
-          target="_blank"
-          rel="noreferrer"
+        <ExternalLink
+          href={MUSIC_USE_REQUEST_URL}
         >
           楽曲申請 (avvy)
-        </a>
+        </ExternalLink>
         <span aria-hidden="true">·</span>
         <a href="./privacy.html">プライバシーポリシー</a>
       </footer>
