@@ -22,6 +22,8 @@ import {
   youtubeStatusOf,
 } from "./lib/generator";
 import type { MusicUseRequestItem } from "./lib/generator";
+import CopyButton from "./components/CopyButton";
+import { copyText, useCopyFeedback } from "./hooks/useCopyFeedback";
 import type {
   Mastery,
   Song,
@@ -110,6 +112,46 @@ interface RequestQueue {
   source: "setlist" | "pool";
   items: MusicUseRequestItem[];
   index: number;
+}
+
+interface RequestCopyField {
+  name: string;
+  value: string;
+  label?: string;
+  className?: string;
+  title?: string;
+}
+
+/**
+ * 申請リストで作品コードの後ろに並べる、コピー用の値。
+ *
+ * 並びは avvy のフォームの入力欄と同じ順(曲名 → アーティスト → 作詞者 → 作曲者)。
+ * 値が無い項目は出さない。
+ */
+function requestCopyFields(song: Song): RequestCopyField[] {
+  const fields: RequestCopyField[] = [
+    { name: "title", value: song.title, className: "title" },
+  ];
+  if (song.artist) fields.push({ name: "artist", value: song.artist });
+  if (song.lyricist) {
+    fields.push({
+      name: "lyricist",
+      value: song.lyricist,
+      label: `詞 ${song.lyricist}`,
+      className: "credit",
+      title: "作詞者",
+    });
+  }
+  if (song.composer) {
+    fields.push({
+      name: "composer",
+      value: song.composer,
+      label: `曲 ${song.composer}`,
+      className: "credit",
+      title: "作曲者",
+    });
+  }
+  return fields;
 }
 
 interface RequestWizardProps {
@@ -500,13 +542,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   const requestable = useMemo(() => requestableSongs(setlist), [setlist]);
   // 申請に出せない曲。理由(未調査 / 登録なし)で次の動きが変わるので出し分ける。
   const unrequestable = useMemo(() => unrequestableSongs(setlist), [setlist]);
-  const [copiedField, setCopiedField] = useState<string | null>(null);
-
-  const copyValue = async (key: string, value: string) => {
-    await navigator.clipboard.writeText(value);
-    setCopiedField(key);
-    setTimeout(() => setCopiedField(null), 1500);
-  };
+  const valueCopy = useCopyFeedback();
 
   // 申請の進捗(日付ごと)。1曲ずつ往復するので、中断しても再開できるよう残す。
   const [progress, setProgress] = useState<RequestProgress>({});
@@ -577,7 +613,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   };
 
   const copyInWizard = async (field: string, value: string) => {
-    await navigator.clipboard.writeText(value);
+    if (!(await copyText(value))) return;
     setStepCopied((prev) => new Set(prev).add(field));
   };
 
@@ -588,7 +624,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   }, [setlist]);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(setlistText);
+    if (!(await copyText(setlistText))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -857,59 +893,26 @@ function SetlistApp({ songs }: { songs: Song[] }) {
                       />
                     </label>
                     {/* ウィザードと同じく avvy のフォームの入力順に並べる */}
-                    <button
-                      className="copy-value code"
-                      onClick={() => copyValue(`${song.id}:code`, code)}
-                    >
-                      {copiedField === `${song.id}:code` ? "コピー ✓" : code}
-                    </button>
+                    <CopyButton
+                      feedback={valueCopy}
+                      copyKey={`${song.id}:code`}
+                      value={code}
+                      className="code"
+                    />
                     <span className={`society ${society.toLowerCase()}`}>
                       {society}
                     </span>
-                    <button
-                      className="copy-value title"
-                      onClick={() => copyValue(`${song.id}:title`, song.title)}
-                    >
-                      {copiedField === `${song.id}:title` ? "コピー ✓" : song.title}
-                    </button>
-                    {song.artist && (
-                      <button
-                        className="copy-value"
-                        onClick={() =>
-                          copyValue(`${song.id}:artist`, song.artist as string)
-                        }
-                      >
-                        {copiedField === `${song.id}:artist`
-                          ? "コピー ✓"
-                          : song.artist}
-                      </button>
-                    )}
-                    {song.lyricist && (
-                      <button
-                        className="copy-value credit"
-                        title="作詞者"
-                        onClick={() =>
-                          copyValue(`${song.id}:lyricist`, song.lyricist as string)
-                        }
-                      >
-                        {copiedField === `${song.id}:lyricist`
-                          ? "コピー ✓"
-                          : `詞 ${song.lyricist}`}
-                      </button>
-                    )}
-                    {song.composer && (
-                      <button
-                        className="copy-value credit"
-                        title="作曲者"
-                        onClick={() =>
-                          copyValue(`${song.id}:composer`, song.composer as string)
-                        }
-                      >
-                        {copiedField === `${song.id}:composer`
-                          ? "コピー ✓"
-                          : `曲 ${song.composer}`}
-                      </button>
-                    )}
+                    {requestCopyFields(song).map((field) => (
+                      <CopyButton
+                        key={field.name}
+                        feedback={valueCopy}
+                        copyKey={`${song.id}:${field.name}`}
+                        value={field.value}
+                        label={field.label}
+                        className={field.className}
+                        title={field.title}
+                      />
+                    ))}
                   </li>
                 ))}
               </ol>
@@ -1059,7 +1062,6 @@ function SetlistApp({ songs }: { songs: Song[] }) {
               const code = workCodeOf(song);
               const society = workSocietyOf(song);
               const status = workCodeStatusOf(song);
-              const codeKey = `pool:${song.id}:code`;
               // この行から開いた申請情報が展開中か
               const expanded =
                 queue?.source === "pool" &&
@@ -1096,12 +1098,12 @@ function SetlistApp({ songs }: { songs: Song[] }) {
                   <td>
                     {code && society ? (
                       <>
-                        <button
-                          className="copy-value code"
-                          onClick={() => copyValue(codeKey, code)}
-                        >
-                          {copiedField === codeKey ? "コピー ✓" : code}
-                        </button>
+                        <CopyButton
+                          feedback={valueCopy}
+                          copyKey={`pool:${song.id}:code`}
+                          value={code}
+                          className="code"
+                        />
                         <span className={`society ${society.toLowerCase()}`}>
                           {society}
                         </span>
