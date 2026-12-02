@@ -44,7 +44,7 @@ pnpm start         # ビルド結果と取り込みAPIを Node で配信(server/
 
 ## Deploy
 
-`main` へのpushで GitHub Actions (`.github/workflows/deploy.yml`) が GitHub Pages へ自動デプロイ。`vite.config.ts` の `base: '/medley-generator/'` はPages配信用なので削除しないこと。
+`main` へのpushで GitHub Actions (`.github/workflows/deploy.yml`) が GitHub Pages へ自動デプロイ。デプロイの前に `ci.yml` の `check` ジョブを呼び、落ちたら公開しない(e2e は PR でだけ走る)。`vite.config.ts` の `base: '/medley-generator/'` はPages配信用なので削除しないこと。
 
 公開URL: https://smashcat.dev/medley-generator/
 

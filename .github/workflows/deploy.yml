@@ -15,7 +15,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # lint / vitest / サーバーのテスト / build。落ちたら公開しない(#385)。
+  check:
+    uses: ./.github/workflows/ci.yml
+    with:
+      skip_e2e: true
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
