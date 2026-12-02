@@ -26,7 +26,6 @@ import type {
   Mastery,
   Song,
   WorkCodeStatus,
-  YoutubeStatus,
 } from "./lib/types";
 import {
   MASTERY_LABEL,
@@ -35,6 +34,8 @@ import {
   YOUTUBE_STATUS_LABEL,
   YOUTUBE_STATUSES,
 } from "./lib/types";
+import ChipFilterGroup from "./components/ChipFilterGroup";
+import { useToggleFilter, type ToggleFilter } from "./hooks/useToggleFilter";
 import {
   isRequested,
   loadProgress,
@@ -76,6 +77,18 @@ function collectTags(songs: Song[]): string[] {
 }
 
 type SortKey = "title" | "artist" | "mastery";
+
+/** 「絞り込み中」に出す、OFF にした選択肢ごとの解除チップ。 */
+function excludedConditions<T extends string>(
+  name: string,
+  filter: ToggleFilter<T>,
+  labels: Record<T, string>,
+) {
+  return filter.excluded.map((option) => ({
+    label: `${name}: ${labels[option]}を除外`,
+    clear: () => filter.include(option),
+  }));
+}
 
 /** 申請できない曲に添える一言。次に何をすべきかが分かる文言にする。 */
 const UNREQUESTABLE_REASON: Record<
@@ -291,37 +304,20 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [poolSearch, setPoolSearch] = useState("");
-  const [masteryFilter, setMasteryFilter] = useState<Record<Mastery, boolean>>({
-    ready: true,
-    practicing: true,
-    wishlist: true,
-  });
+  const masteryFilter = useToggleFilter(MASTERIES);
   const [activeTags, setActiveTags] = useState<Set<string>>(new Set());
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   // 作品コードの状態での絞り込み(申請可 / 未調査 / 登録なし)
-  const [workCodeFilter, setWorkCodeFilter] = useState<
-    Record<WorkCodeStatus, boolean>
-  >({ requestable: true, unchecked: true, "not-found": true });
+  const workCodeFilter = useToggleFilter(WORK_CODE_STATUSES);
   // youtubeId の有無での絞り込み(埋める対象を見つけるため。#145)
-  const [youtubeFilter, setYoutubeFilter] = useState<
-    Record<YoutubeStatus, boolean>
-  >({ "has-video": true, "no-video": true });
+  const youtubeFilter = useToggleFilter(YOUTUBE_STATUSES);
 
   const activeConditions = [
     ...(poolSearch.trim() ? [{ label: `検索: ${poolSearch}`, clear: () => setPoolSearch("") }] : []),
-    ...MASTERIES.filter((m) => !masteryFilter[m]).map((m) => ({
-      label: `習熟度: ${MASTERY_LABEL[m]}を除外`,
-      clear: () => setMasteryFilter((prev) => ({ ...prev, [m]: true })),
-    })),
-    ...WORK_CODE_STATUSES.filter((st) => !workCodeFilter[st]).map((st) => ({
-      label: `作品コード: ${WORK_CODE_STATUS_LABEL[st]}を除外`,
-      clear: () => setWorkCodeFilter((prev) => ({ ...prev, [st]: true })),
-    })),
-    ...YOUTUBE_STATUSES.filter((st) => !youtubeFilter[st]).map((st) => ({
-      label: `YouTube: ${YOUTUBE_STATUS_LABEL[st]}を除外`,
-      clear: () => setYoutubeFilter((prev) => ({ ...prev, [st]: true })),
-    })),
+    ...excludedConditions("習熟度", masteryFilter, MASTERY_LABEL),
+    ...excludedConditions("作品コード", workCodeFilter, WORK_CODE_STATUS_LABEL),
+    ...excludedConditions("YouTube", youtubeFilter, YOUTUBE_STATUS_LABEL),
     ...[...activeTags].map((tag) => ({
       label: `タグ: ${tag}`,
       clear: () => setActiveTags((prev) => new Set([...prev].filter((t) => t !== tag))),
@@ -329,17 +325,17 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   ];
   const clearPoolFilters = () => {
     setPoolSearch("");
-    setMasteryFilter({ ready: true, practicing: true, wishlist: true });
-    setWorkCodeFilter({ requestable: true, unchecked: true, "not-found": true });
-    setYoutubeFilter({ "has-video": true, "no-video": true });
+    masteryFilter.reset();
+    workCodeFilter.reset();
+    youtubeFilter.reset();
     setActiveTags(new Set());
   };
 
   const filteredPool = useMemo(() => {
     const result = songs.filter((s) => {
-      if (!masteryFilter[s.mastery]) return false;
-      if (!workCodeFilter[workCodeStatusOf(s)]) return false;
-      if (!youtubeFilter[youtubeStatusOf(s)]) return false;
+      if (!masteryFilter.value[s.mastery]) return false;
+      if (!workCodeFilter.value[workCodeStatusOf(s)]) return false;
+      if (!youtubeFilter.value[youtubeStatusOf(s)]) return false;
       // タグは OR: 選択タグのいずれかを持つ曲を表示(未選択なら全通過)
       if (activeTags.size > 0 && !s.tags.some((t) => activeTags.has(t))) {
         return false;
@@ -365,22 +361,13 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   }, [
     songs,
     poolSearch,
-    masteryFilter,
-    workCodeFilter,
-    youtubeFilter,
+    masteryFilter.value,
+    workCodeFilter.value,
+    youtubeFilter.value,
     activeTags,
     sortKey,
     sortDir,
   ]);
-
-  const toggleMastery = (m: Mastery) =>
-    setMasteryFilter((prev) => ({ ...prev, [m]: !prev[m] }));
-
-  const toggleWorkCode = (st: WorkCodeStatus) =>
-    setWorkCodeFilter((prev) => ({ ...prev, [st]: !prev[st] }));
-
-  const toggleYoutube = (st: YoutubeStatus) =>
-    setYoutubeFilter((prev) => ({ ...prev, [st]: !prev[st] }));
 
   const toggleTag = (t: string) =>
     setActiveTags((prev) => {
@@ -994,45 +981,26 @@ function SetlistApp({ songs }: { songs: Song[] }) {
           ) : <span className="hint">絞り込みなし</span>}
         </div>
         <div id="pool-details" className="pool-filter-details" hidden={!filtersOpen}>
-          <fieldset className="mastery-chips"><legend>習熟度</legend>
-            {MASTERIES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`chip ${m} ${masteryFilter[m] ? "on" : "off"}`}
-                aria-pressed={masteryFilter[m]}
-                onClick={() => toggleMastery(m)}
-              >
-                {MASTERY_LABEL[m]}
-              </button>
-            ))}
-          </fieldset>
-          <fieldset className="work-code-chips"><legend>作品コード</legend>
-            {WORK_CODE_STATUSES.map((st) => (
-              <button
-                key={st}
-                type="button"
-                className={`chip work-${st} ${workCodeFilter[st] ? "on" : "off"}`}
-                aria-pressed={workCodeFilter[st]}
-                onClick={() => toggleWorkCode(st)}
-              >
-                {WORK_CODE_STATUS_LABEL[st]}
-              </button>
-            ))}
-          </fieldset>
-          <fieldset className="youtube-chips"><legend>YouTube</legend>
-            {YOUTUBE_STATUSES.map((st) => (
-              <button
-                key={st}
-                type="button"
-                className={`chip yt-${st} ${youtubeFilter[st] ? "on" : "off"}`}
-                aria-pressed={youtubeFilter[st]}
-                onClick={() => toggleYoutube(st)}
-              >
-                {YOUTUBE_STATUS_LABEL[st]}
-              </button>
-            ))}
-          </fieldset>
+          <ChipFilterGroup
+            legend="習熟度"
+            className="mastery-chips"
+            filter={masteryFilter}
+            labels={MASTERY_LABEL}
+          />
+          <ChipFilterGroup
+            legend="作品コード"
+            className="work-code-chips"
+            filter={workCodeFilter}
+            labels={WORK_CODE_STATUS_LABEL}
+            chipClassPrefix="work-"
+          />
+          <ChipFilterGroup
+            legend="YouTube"
+            className="youtube-chips"
+            filter={youtubeFilter}
+            labels={YOUTUBE_STATUS_LABEL}
+            chipClassPrefix="yt-"
+          />
         </div>
         <div id="pool-tags" hidden={!tagsOpen}>
           <p className="hint">タグは複数選択できます。いずれかのタグを持つ曲を表示します。</p>
