@@ -126,6 +126,18 @@ export function maxSetlistSize(
   return ready + wishlist + (practicingCount > 0 ? 1 : 0);
 }
 
+/**
+ * 曲数の入力欄の値を、生成に使える曲数 [1, max] に収める。
+ *
+ * 空欄・数値でない入力は 1 にする。選べる曲が0(max が 0)のときも 1 を返す。
+ * 入力欄に 0 が出ると壊れて見えるためで、その状態では生成ボタン自体を無効にしている。
+ */
+export function clampSetlistCount(input: string, max: number): number {
+  const n = Math.floor(Number(input));
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(Math.max(n, 1), Math.max(max, 1));
+}
+
 /** ready 以外(練習中 / 覚えたい)は「挑戦枠」= メドレーに混ぜる挑戦曲。 */
 export function isChallenge(song: Song): boolean {
   return song.mastery !== "ready";

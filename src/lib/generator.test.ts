@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildYoutubePlaylistUrl,
+  clampSetlistCount,
   countPlayableOnYoutube,
   formatSetlistText,
   generateSetlist,
@@ -655,5 +656,30 @@ describe("unrequestableSongs", () => {
     expect(
       requestableSongs(setlist).length + unrequestableSongs(setlist).length,
     ).toBe(setlist.length);
+  });
+});
+
+describe("clampSetlistCount", () => {
+  it("範囲内の値はそのまま返す", () => {
+    expect(clampSetlistCount("4", 10)).toBe(4);
+  });
+
+  it("上限を超えたら上限に、1未満は1に収める", () => {
+    expect(clampSetlistCount("99", 10)).toBe(10);
+    expect(clampSetlistCount("0", 10)).toBe(1);
+    expect(clampSetlistCount("-3", 10)).toBe(1);
+  });
+
+  it("小数は切り捨てる", () => {
+    expect(clampSetlistCount("3.9", 10)).toBe(3);
+  });
+
+  it("空欄は Number で 0 になるので 1 に、数値でない入力も 1 にする", () => {
+    expect(clampSetlistCount("", 10)).toBe(1);
+    expect(clampSetlistCount("abc", 10)).toBe(1);
+  });
+
+  it("選べる曲が0でも 0 は返さない", () => {
+    expect(clampSetlistCount("4", 0)).toBe(1);
   });
 });

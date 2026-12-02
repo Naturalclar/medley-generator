@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {Song} from './lib/types';
 import {loadScores, MAX_SCORE_LENGTH, parseChordPro, readScoreBackup, safeSourceUrl, saveScores, transposeChord, type Score, type ScoreBackup} from './lib/scores';
 import {importScore} from './lib/scoreImport';
+import {matchesSongQuery} from './lib/songSearch';
 import './scores.css';
 
 function ScoreBody({body, transpose = 0, flats = false}: {body:string; transpose?:number; flats?:boolean}) {
@@ -168,7 +169,7 @@ export default function ScoreLibrary({songs, setlist, setlistDate, onRestoreSetl
       {pending.scores.filter(s=>scores.some(old=>old.songId===s.songId)).map(s=><label key={s.songId}><input type="checkbox" checked={choices[s.songId] === true} onChange={e=>setChoices(c=>({...c,[s.songId]:e.target.checked}))}/>{s.title}を取り込む（本文を置き換え）</label>)}
       <button type="button" onClick={applyImport}>確認して取り込む</button><button type="button" onClick={()=>setPending(null)}>キャンセル</button></div>}
     <label>譜面を編集する曲を検索<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="曲名・アーティスト"/></label>
-    <div className="score-song-list">{songs.filter(s=>(s.title+' '+(s.artist??'')).toLowerCase().includes(query.toLowerCase())).map(song=><button type="button" key={song.id} aria-pressed={draft?.songId===song.id} onClick={()=>select(song)}>{song.title} <small>{scores.some(s=>s.songId===song.id)?'登録済み':'未登録'}</small></button>)}</div>
+    <div className="score-song-list">{songs.filter(s=>matchesSongQuery(s,query)).map(song=><button type="button" key={song.id} aria-pressed={draft?.songId===song.id} onClick={()=>select(song)}>{song.title} <small>{scores.some(s=>s.songId===song.id)?'登録済み':'未登録'}</small></button>)}</div>
     {scores.filter(score=>!songs.some(song=>song.id===score.songId)).map(score=><button type="button" key={score.songId} onClick={()=>{if(leaveDraft()){controller.current?.abort();setBusy(false);setDraft(score);setDirty(false);}}}>{score.title}（曲プール外の譜面）</button>)}
     {draft && <div className="score-editor">
       <h3>{draft.title} — 譜面編集{dirty?'（未保存）':''}</h3>
