@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { openApp, songs } from "./helpers";
+import { allowClipboard, openApp, songs } from "./helpers";
 
 for (const width of [375, 1280]) {
-  test(`セトリを読み取り、閉じたプレビューからコピーして再生成できる (${width}px)`, async ({ page, context }) => {
+  test(`セトリを読み取り、閉じたプレビューからコピーして再生成できる (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(page);
     await page.clock.install({ time: new Date("2026-11-04T12:00:00Z") });
     await openApp(page, { songs: [
       { ...songs[0], title: "長い曲名".repeat(20), artist: "LongArtist".repeat(20), mastery: "practicing" },
