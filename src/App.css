@@ -288,9 +288,9 @@ button.secondary {
   gap: 0.4rem;
 }
 
-.chip {
-  padding: 0.25rem 0.7rem;
-  font-size: 0.8rem;
+/* チップ共通の土台。大きさ(padding / font-size)だけ種類ごとに下で決める。 */
+.chip,
+.tag-chip {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: transparent;
@@ -300,6 +300,11 @@ button.secondary {
     background 0.15s,
     color 0.15s,
     border-color 0.15s;
+}
+
+.chip {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
 }
 
 /* 選択中(on)は該当習熟度の色で塗る。off は淡いアウトライン。 */
@@ -377,15 +382,6 @@ button.secondary {
 .tag-chip {
   padding: 0.15rem 0.6rem;
   font-size: 0.75rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-sub);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
 }
 
 .tag-chip.on {
