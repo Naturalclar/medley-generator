@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openApp } from "./helpers";
+import { allowClipboard, openApp } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await openApp(page);
@@ -8,11 +8,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("セトリ生成", () => {
-  test("生成すると曲数ぶんのセトリが出て、コピーが機能する", async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("生成すると曲数ぶんのセトリが出て、コピーが機能する", async ({ page }) => {
+    await allowClipboard(page);
 
     await page.getByRole("button", { name: "セトリ生成" }).click();
     // 既定の曲数は4
@@ -185,11 +182,8 @@ test.describe("曲プールの絞り込み・並べ替え", () => {
   });
 
   // #103: 一覧から申請できるように、作品コード列とその状態フィルタを足した。
-  test("作品コード列が出て、クリックでコピーできる", async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("作品コード列が出て、クリックでコピーできる", async ({ page }) => {
+    await allowClipboard(page);
 
     // 「申請可」だけに絞れば、全行がコピー可能なコードを持つ
     await page.getByRole("button", { name: "未調査", exact: true }).click();
@@ -342,11 +336,8 @@ test.describe("楽曲申請", () => {
   });
 
   // #102: 1曲ずつ往復するので、コピー状況と進捗が見えるようにした。
-  test("ウィザードで1曲ずつ進められ、コピー済みが分かる", async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("ウィザードで1曲ずつ進められ、コピー済みが分かる", async ({ page }) => {
+    await allowClipboard(page);
     await page.fill('input[type="number"]', "5");
     await page.getByRole("button", { name: "セトリ生成" }).click();
 
@@ -377,8 +368,8 @@ test.describe("楽曲申請", () => {
   });
 
   // #107: 申請には作詞者・作曲者も要るので、ウィザードに項目として出す。
-  test("ウィザードに作詞者・作曲者が出る", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("ウィザードに作詞者・作曲者が出る", async ({ page }) => {
+    await allowClipboard(page);
     await page.fill('input[type="number"]', "999");
     await page.getByRole("checkbox", { name: /覚えたい曲も含める/ }).uncheck();
     await page.getByRole("button", { name: "セトリ生成" }).click();
@@ -399,11 +390,8 @@ test.describe("楽曲申請", () => {
     await expect(wizard.locator("dd .copy-value")).toHaveCount(5);
   });
 
-  test("中断して開き直すと、未申請の曲から再開する", async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("中断して開き直すと、未申請の曲から再開する", async ({ page }) => {
+    await allowClipboard(page);
     await page.fill('input[type="number"]', "5");
     await page.getByRole("button", { name: "セトリ生成" }).click();
 
@@ -464,11 +452,8 @@ test.describe("一覧からの単発申請", () => {
   const poolRow = (page: import("@playwright/test").Page) =>
     page.locator(".pool tbody tr").first();
 
-  test("セトリを生成せずに1曲の申請情報を出してコピーできる", async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("セトリを生成せずに1曲の申請情報を出してコピーできる", async ({ page }) => {
+    await allowClipboard(page);
 
     // セトリは作らない
     await expect(page.locator("section.setlist")).toHaveCount(0);

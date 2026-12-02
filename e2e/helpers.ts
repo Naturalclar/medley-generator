@@ -23,3 +23,35 @@ export async function openApp(page: Page, options: { songs?: unknown[] } = {}) {
   await page.goto(APP_PATH);
   await expect(page.locator(".pool-count")).toBeVisible();
 }
+
+/**
+ * コピー結果を `navigator.clipboard.readText()` で読めるようにする。
+ *
+ * Chromium では権限を与えて実際のクリップボードを使う。WebKit にはクリップボードの
+ * 読み取り権限が無い(grantPermissions が受け付けない)ので、`navigator.clipboard` を
+ * 「書いた値を覚えておくだけ」のものに差し替える。WebKit で確かめられるのは
+ * 「アプリが正しい値を書こうとした」ところまでで、OS のクリップボードへの反映は
+ * Chromium 側の実行で確かめている(#387)。
+ */
+export async function allowClipboard(page: Page) {
+  const context = page.context();
+  if (context.browser()?.browserType().name() === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    return;
+  }
+  const install = () => {
+    let text = "";
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          text = value;
+        },
+        readText: async () => text,
+      },
+    });
+  };
+  // 今開いているページと、この後の遷移・リロードの両方に効かせる。
+  await page.addInitScript(install);
+  await page.evaluate(install);
+}
