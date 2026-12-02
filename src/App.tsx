@@ -42,6 +42,11 @@ import {
   type RequestProgress,
 } from "./lib/requestProgress";
 import {
+  loadSetlistSession,
+  resolveSetlist,
+  saveSetlistSession,
+} from "./lib/setlistSession";
+import {
   createPlaylist,
   isYoutubePlaylistEnabled,
   requestAccessToken,
@@ -259,17 +264,12 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   const [restoreNotice, setRestoreNotice] = useState('');
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('medley-generator:setlist:v1');
-      if (raw) {
-        const session: unknown = JSON.parse(raw);
-        if (!session || typeof session !== 'object' || !('ids' in session) || !('date' in session)) throw new Error('invalid');
-        const {ids,date}=session;
-        if (date !== null && (typeof date !== 'string' || !Number.isFinite(Date.parse(date)))) throw new Error('invalid');
-        if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string')) throw new Error('invalid');
-        setSetlist(ids.flatMap(id => {const song=songs.find(s=>s.id===id);return song?[song]:[];}));
-        setGeneratedAt(date === null ? null : new Date(date));
+      const session = loadSetlistSession(localStorage);
+      if (session) {
+        const { setlist: restored, missing } = resolveSetlist(session.ids, songs);
+        setSetlist(restored);
+        setGeneratedAt(session.date === null ? null : new Date(session.date));
         // 曲プールから消えた(id が変わった)曲は黙って外さず知らせる。次の保存で記録からも消えるため。
-        const missing = ids.filter(id => !songs.some(s => s.id === id));
         if (missing.length) setRestoreNotice(`保存していたセトリのうち${missing.length}曲(${missing.join('、')})は曲プールに無いため外しました。`);
       }
       setSessionLoaded(true);
@@ -277,7 +277,7 @@ function SetlistApp({ songs }: { songs: Song[] }) {
   }, [songs]);
   useEffect(() => {
     if (!sessionLoaded) return;
-    try {localStorage.setItem('medley-generator:setlist:v1',JSON.stringify({ids:setlist.map(s=>s.id),date:generatedAt?.toISOString() ?? null}));setSessionError('');}
+    try {saveSetlistSession(localStorage,setlist,generatedAt);setSessionError('');}
     catch {setSessionError('セトリを保存できませんでした。JSONを書き出して退避してください。');}
   }, [setlist,sessionLoaded,generatedAt]);
   // セトリを生成した日時。テキストの日付はこの値で固定し、コピーとプレビューで一致させる。
@@ -1239,8 +1239,8 @@ function SetlistApp({ songs }: { songs: Song[] }) {
       {sessionError && <p role="alert">{sessionError}</p>}
       {restoreNotice && <p role="alert">{restoreNotice}</p>}
       <ScoreLibrary songs={songs} setlist={setlist} setlistDate={generatedAt} onRestoreSetlist={(ids,date)=>{
-        const missing=ids.filter(id=>!songs.some(s=>s.id===id));
-        setSetlist(ids.flatMap(id=>{const song=songs.find(s=>s.id===id);return song?[song]:[];}));
+        const {setlist:restored,missing}=resolveSetlist(ids,songs);
+        setSetlist(restored);
         setGeneratedAt(date ? new Date(date) : null);
         setRestoreNotice(missing.length ? `曲プールにない${missing.length}曲はセトリに復元できませんでした。譜面データは保持されています。` : '');
       }} />
