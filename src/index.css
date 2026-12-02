@@ -1,21 +1,21 @@
 :root {
-  --text: #29262f;
-  --text-sub: #635d6b;
-  --bg: #f7f5f2;
+  --text: #2a2140;
+  --text-sub: #5b4d7a;
+  --bg: #efe7ff;
   --card-bg: #fff;
-  --border: #ded9e2;
-  --accent: #7132ce;
+  --border: #dccff7;
+  --accent: #6d2fe0;
   color-scheme: light;
-  --accent-hover: #6024bd;
-  --accent-fill: #7132ce;
-  --accent-fill-hover: #6024bd;
-  --control-border: #82788d;
+  --accent-hover: #5b21b6;
+  --accent-fill: #7c3aed;
+  --accent-fill-hover: #6d28d9;
+  --control-border: #7f6fa3;
   --status-ink: #fff;
   --danger: #b82d28;
   --radius: 5px;
-  --ready: #21713c;
-  --practicing: #91530a;
-  --wishlist: #526176;
+  --ready: #1d6b37;
+  --practicing: #8a4e08;
+  --wishlist: #4c5a70;
 
   font-family: system-ui, "Hiragino Sans", "Segoe UI", Roboto, sans-serif;
   font-size: 16px;
@@ -28,17 +28,17 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --text: #e8e6ec;
-    --text-sub: #a8a2b3;
-    --bg: #17151b;
-    --card-bg: #211e27;
-    --border: #38343f;
-    --accent: #a78bfa;
-    --accent-hover: #c4b5fd;
+    --text: #efeaf9;
+    --text-sub: #b8acd0;
+    --bg: #231c36;
+    --card-bg: #2e2546;
+    --border: #463a66;
+    --accent: #b79dff;
+    --accent-hover: #d0bfff;
     --accent-fill: #c4b5fd;
     --accent-fill-hover: #ddd3ff;
-    --control-border: #8c8299;
-    --status-ink: #17151b;
+    --control-border: #9a8cbd;
+    --status-ink: #231c36;
     --ready: #83d69c;
     --practicing: #efbb73;
     --wishlist: #b6c3d7;
