@@ -8956,5 +8956,52 @@
     "workCodeNotFound": false,
     "tags": [],
     "memo": ""
+  },
+  {
+    "id": "teiketsu-bolt",
+    "utatenUrl": "https://utaten.com/lyric/nm20080566/",
+    "title": "低血ボルト",
+    "artist": "ずっと真夜中でいいのに。",
+    "lyricist": "ＡＣＡね",
+    "composer": "ＡＣＡね",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": "COll6PdtI5w",
+    "jasracCode": "255-5606-1",
+    "nextoneCode": null,
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
+  },
+  {
+    "id": "mousou-kanshou-daishou-renmei",
+    "title": "妄想感傷代償連盟",
+    "artist": "DECO*27",
+    "lyricist": "DECO＊27",
+    "composer": "DECO＊27",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": "2l0Blijjebs",
+    "jasracCode": null,
+    "nextoneCode": "N00128816",
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
+  },
+  {
+    "id": "mitsugetsu-un-deux-trois",
+    "utatenUrl": "https://utaten.com/lyric/iz19031329/",
+    "title": "蜜月アン・ドゥ・トロワ",
+    "artist": "DATEKEN",
+    "lyricist": "DATEKEN",
+    "composer": "DATEKEN",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": null,
+    "jasracCode": null,
+    "nextoneCode": "N01696373",
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
   }
 ]
