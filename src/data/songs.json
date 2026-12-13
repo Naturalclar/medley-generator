@@ -9050,5 +9050,21 @@
     "workCodeNotFound": false,
     "tags": ["アニソン", "宇宙よりも遠い場所", "リスナーリクエスト"],
     "memo": ""
+  },
+  {
+    "id": "tontsukatantan",
+    "utatenUrl": "https://utaten.com/lyric/mi25092466/",
+    "title": "トンツカタンタン",
+    "artist": "クレイジーウォウウォ!!",
+    "lyricist": "杉村 優希",
+    "composer": "杉村 優希",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": "ew_-BFF2dco",
+    "jasracCode": null,
+    "nextoneCode": "N01662774",
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
   }
 ]
