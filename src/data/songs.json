@@ -9081,5 +9081,35 @@
     "workCodeNotFound": false,
     "tags": ["アニソン", "ちいかわ", "リスナーリクエスト"],
     "memo": ""
+  },
+  {
+    "id": "cherry-pop",
+    "title": "チェリーポップ",
+    "artist": "DECO*27",
+    "lyricist": "DECO＊27",
+    "composer": "DECO＊27",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": null,
+    "jasracCode": null,
+    "nextoneCode": null,
+    "workCodeNotFound": false,
+    "tags": ["ボカロ", "リスナーリクエスト"],
+    "memo": ""
+  },
+  {
+    "id": "kansaete-kuyashiiwa",
+    "title": "勘冴えて悔しいわ",
+    "artist": "ずっと真夜中でいいのに。",
+    "lyricist": "ＡＣＡね",
+    "composer": "ＡＣＡね / ラムシーニ",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": null,
+    "jasracCode": null,
+    "nextoneCode": null,
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
   }
 ]
