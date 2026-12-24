@@ -9126,5 +9126,20 @@
     "workCodeNotFound": false,
     "tags": ["ボカロ", "リスナーリクエスト"],
     "memo": ""
+  },
+  {
+    "id": "daijoyu-san",
+    "title": "大女優さん",
+    "artist": "いよわ feat. 花隈千冬",
+    "lyricist": "いよわ",
+    "composer": "いよわ",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": null,
+    "jasracCode": null,
+    "nextoneCode": null,
+    "workCodeNotFound": false,
+    "tags": ["ボカロ", "リスナーリクエスト"],
+    "memo": ""
   }
 ]
