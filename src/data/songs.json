@@ -9201,5 +9201,20 @@
     "workCodeNotFound": false,
     "tags": ["VTuber", "ホロライブ", "リスナーリクエスト"],
     "memo": ""
+  },
+  {
+    "id": "hoshigaoka-kouen",
+    "title": "星丘公園",
+    "artist": "Hump Back",
+    "lyricist": "林萌々子",
+    "composer": "林萌々子",
+    "bpm": null,
+    "mastery": "wishlist",
+    "youtubeId": null,
+    "jasracCode": null,
+    "nextoneCode": null,
+    "workCodeNotFound": false,
+    "tags": ["リスナーリクエスト"],
+    "memo": ""
   }
 ]
